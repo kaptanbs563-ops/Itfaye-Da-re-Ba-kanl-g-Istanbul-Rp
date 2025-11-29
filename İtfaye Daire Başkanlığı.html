@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İstanbul İtfaiye | Operasyon Merkezi</title>
+    <style>
+        /*
+        ========================================
+        GENEL CSS (DARK MODE)
+        ========================================
+        */
+        :root {
+            --main-red: #d90429;
+            --fire-red: #cc0000;
+            --dark-bg: #1c1c1c;
+            --light-text: #f0f0f0;
+            --accent-yellow: #ffc300;
+            --status-active: #008000;
+            --status-break: #ffc400;
+            --status-inactive: #555555;
+            --success-green: #2ecc71; 
+            --fail-red: #e74c3c; 
+            --box-bg: rgba(0, 0, 0, 0.85);
+            --form-bg: #333; 
+            --input-bg: #444; 
+            --input-border: #555;
+            --alert-red: #8b0000; 
+            --alert-bg: #4f1d1d; 
+            --header-bg: #222;
+            --notification-bg: #34495e; /* Yeni Yönetici Kanalı rengi */
+        }
+
+        /* GİRİŞ ÖNCESİ GİZLEME KURALLARI */
+        .profile-toggle, .profile-card {
+            display: none; 
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--dark-bg);
+            color: var(--light-text);
+            /* Sayfa içeriği taştığında kaydırmayı etkinleştirdik */
+            overflow-y: auto; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* Yüksekliğin en az viewport kadar olmasını sağladık */
+            min-height: 100vh; 
+            text-align: center;
+        }
+        
+        /* Arkaplan Efekti */
+        .fire-effect {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2;
+            background: linear-gradient(180deg, rgba(28, 28, 28, 0.9) 0%, rgba(28, 28, 28, 0.8) 70%, rgba(217, 4, 41, 0.1) 100%);
+            animation: pulse-red 5s infinite alternate;
+        }
+        @keyframes pulse-red {
+            0% { box-shadow: inset 0 0 50px rgba(217, 4, 41, 0.3); }
+            100% { box-shadow: inset 0 0 80px rgba(217, 4, 41, 0.6); }
+        }
+
+        /* GİRİŞ KUTUSU STİLLERİ */
+        #login-container {
+            background-color: var(--box-bg);
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 25px rgba(217, 4, 41, 0.8);
+            border-top: 5px solid var(--main-red);
+            width: 350px;
+            max-width: 90%;
+            z-index: 10;
+        }
+
+        #login-container h2 { color: var(--main-red); text-transform: uppercase; margin-bottom: 25px; }
+        .input-group { margin-bottom: 20px; text-align: left; }
+        .input-group label { display: block; margin-bottom: 5px; font-weight: bold; color: var(--light-text); }
+        .input-group input, .input-group select {
+            width: 100%; padding: 10px; border: 1px solid #444; border-radius: 5px; 
+            background-color: #333; color: var(--light-text); box-sizing: border-box;
+        }
+        .login-button {
+            background-color: var(--main-red); color: var(--light-text); padding: 12px 20px; 
+            border: none; border-radius: 5px; font-size: 1.1em; text-transform: uppercase; 
+            font-weight: bold; cursor: pointer; transition: background-color 0.3s ease; width: 100%;
+        }
+        .login-button:hover { background-color: #ff1a3d; }
+        
+        #error-message { color: var(--accent-yellow); margin-top: 15px; font-weight: bold; display: none; }
+
+        /* ANA İÇERİK ve NAVİGASYON STİLLERİ */
+        .full-content-wrapper { 
+            display: none; 
+            width: 100%; 
+            align-items: center; 
+            flex-direction: column; 
+            justify-content: flex-start; /* Sayfa başında başlasın */
+            padding-bottom: 50px; /* Alttan boşluk */
+        }
+        .header { padding: 20px; width: 90%; max-width: 1200px; margin-bottom: 30px; z-index: 1; }
+        .logo-text { font-size: 3em; font-weight: bold; color: var(--main-red); text-transform: uppercase; letter-spacing: 5px; text-shadow: 0 0 10px rgba(217, 4, 41, 0.5); margin: 0; }
+        
+        /* Ana Kutu (Menü/İçerik) */
+        .main-container { 
+            background-color: var(--box-bg); 
+            padding: 40px 60px; 
+            border-radius: 10px; 
+            box-shadow: 0 0 20px rgba(217, 4, 41, 0.5); 
+            border-top: 5px solid var(--main-red); 
+            max-width: 80%; 
+            width: 500px; 
+            z-index: 1; 
+        }
+        
+        /* Ana Menü */
+        #main-menu { display: block; }
+        #rp-clock { font-size: 3.5em; font-weight: bolder; color: var(--accent-yellow); }
+        .nav-buttons { display: flex; flex-direction: column; gap: 15px; margin-top: 30px; }
+        .nav-button { background-color: var(--main-red); color: var(--light-text); padding: 12px 25px; border: none; border-radius: 5px; font-size: 1.1em; text-transform: uppercase; font-weight: bold; cursor: pointer; transition: background-color 0.3s ease; text-decoration: none; display: block; }
+        .nav-button:hover { background-color: #ff1a3d; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(217, 4, 41, 0.7); }
+        .footer { margin-top: 40px; font-size: 0.9em; color: #888; z-index: 1; margin-bottom: 20px;} /* Alttan boşluk */
+        
+        .back-button {
+            background-color: #555;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+        .back-button:hover { background-color: #777; }
+
+        /* MODÜL STİLLERİ */
+        #duyuru-content, #status-panel-content, #mesai-content, #olay-tutanak-content, #ceza-tutanak-content, #izin-talep-content, #istifa-talep-content, #admin-notifications-content {
+            display: none;
+            background-color: var(--form-bg); 
+            padding: 20px;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 800px;
+            color: var(--light-text);
+            margin: 0 auto;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+        }
+        
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            background-color: var(--alert-bg); 
+            color: var(--light-text); 
+            border: 1px solid var(--alert-red);
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        /* Gizleme Sınıfı */
+        .hidden {
+            display: none !important;
+        }
+        
+        /* Mesai Butonları */
+        #mesai-content .actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        #mesai-content .actions button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.3s, background-color 0.3s;
+        }
+        #start-btn { background-color: var(--success-green); color: black; }
+        #stop-btn { background-color: var(--fail-red); color: white; opacity: 0.5; cursor: not-allowed; }
+        #stop-btn.active { opacity: 1; cursor: pointer; }
+        
+        #log { margin-top: 30px; text-align: left; }
+        #log h3 { color: var(--accent-yellow); border-bottom: 1px solid #444; padding-bottom: 5px; }
+        #log p { background-color: #222; padding: 10px; border-radius: 5px; margin-bottom: 8px; font-size: 0.9em; }
+
+        /* ========================================
+        YÖNETİCİ BİLDİRİM KANALI STİLLERİ (YENİ)
+        ========================================
+        */
+        #notification-log-panel {
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 15px;
+            background-color: #2c2c2c;
+            border: 1px solid var(--notification-bg);
+            border-radius: 5px;
+        }
+        .notification-item {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border-left: 5px solid;
+            background-color: #383838;
+            text-align: left;
+            font-size: 0.95em;
+        }
+        /* Tip Bazlı Renkler */
+        .type-mesai { border-left-color: var(--accent-yellow); }
+        .type-olay { border-left-color: var(--main-red); }
+        .type-izin { border-left-color: #3498db; }
+        .type-istifa { border-left-color: var(--fail-red); }
+        .type-ceza { border-left-color: #f39c12; }
+        
+        .notification-item strong { color: var(--light-text); }
+        .notification-item small { display: block; color: #aaa; margin-top: 5px; }
+
+        /* Kalan eski CSS'ler kısaltılarak korundu */
+
+        .profile-toggle {
+            position: fixed; top: 20px; right: 20px; width: 40px; height: 40px; background-color: var(--main-red);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;
+            box-shadow: 0 4px 15px rgba(217, 4, 41, 0.8); z-index: 50; transition: background-color 0.3s; border: 2px solid var(--light-text);
+        }
+        .profile-card {
+            position: fixed; top: 70px; right: 20px; width: 250px; background-color: var(--box-bg);
+            border-radius: 10px; box-shadow: 0 5px 20px rgba(0, 0, 0, 0.7); padding: 20px;
+            text-align: center; z-index: 40; opacity: 0; visibility: hidden; transform: translateY(-10px);
+            transition: opacity 0.3s ease, transform 0.3s ease; border-top: 3px solid var(--accent-yellow);
+        }
+        .profile-card.visible { opacity: 1; visibility: visible; transform: translateY(0); }
+        .profile-card h3 { color: var(--main-red); margin-top: 0; margin-bottom: 10px;}
+        .profile-status { font-weight: bold; margin-top: 15px; padding-top: 10px; border-top: 1px solid #444; }
+        #status-display { cursor: pointer; font-weight: bold; color: var(--accent-yellow); text-decoration: underline; transition: color 0.2s; display: inline-block; }
+        #status-menu { list-style: none; padding: 0; margin: 10px auto 0; position: absolute; background-color: #333; border: 1px solid #555; border-radius: 5px; box-shadow: 0 2px 10px rgba(0,0,0,0.5); z-index: 60; min-width: 150px; text-align: center; display: none; left: 50%; transform: translateX(-50%); }
+        #status-menu.visible { display: block; }
+        .status-option { padding: 8px 12px; cursor: pointer; font-size: 0.9em; font-weight: bold; color: var(--light-text); transition: background-color 0.2s; }
+        
+        /* Toast Notification */
+        #notification-container { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 1000; display: flex; flex-direction: column; gap: 10px; width: 90%; max-width: 400px; }
+        .toast { padding: 15px 20px; border-radius: 8px; color: white; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4); opacity: 0; transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out; transform: translateY(-20px); font-weight: bold; text-align: left; }
+        .toast.visible { opacity: 1; transform: translateY(0); }
+        .toast-success { background-color: var(--success-green); border-left: 5px solid #1e8449; }
+        .toast-error { background-color: var(--fail-red); border-left: 5px solid #c0392b; }
+        .toast-info { background-color: #3498db; border-left: 5px solid #2980b9; }
+
+        /* Durum Panosu Tablo Stilleri */
+        .personel-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .personel-table th, .personel-table td { padding: 12px 8px; text-align: left; border-bottom: 1px solid #444; }
+        .personel-table th { background-color: var(--header-bg); color: var(--main-red); text-transform: uppercase; }
+        .status-cell { font-weight: bold; text-align: center; border-radius: 4px; padding: 4px 8px; }
+        .status-Görevde { background-color: var(--status-active); color: white; }
+        .status-Molada { background-color: var(--status-break); color: #333; }
+        .status-İnaktif { background-color: var(--status-inactive); color: white; }
+
+    </style>
+</head>
+<body>
+    <div class="fire-effect"></div>
+    
+    <div id="notification-container">
+        </div>
+
+    <div id="login-container">
+        <h2>PERSONEL GİRİŞ</h2>
+        <div class="input-group">
+            <label for="input-name">İsim Soyisim</label>
+            <input type="text" id="input-name" placeholder="Ayşe Demir" required>
+        </div>
+        <div class="input-group">
+            <label for="input-rank">Rütbe Seçiniz</label>
+            <select id="input-rank" required>
+                <option value="İtfaiye Daire Başkanı">İtfaiye Daire Başkanı</option>
+                <option value="İtfaiye Şube Müdürü">İtfaiye Şube Müdürü</option>
+                <option value="İtfaiye Birim Amiri">İtfaiye Birim Amiri</option>
+                <option value="İtfaiye Grup Amiri">İtfaiye Grup Amiri</option>
+                <option value="İtfaiye Kıdemli Başçavuşu">İtfaiye Kıdemli Başçavuşu</option>
+                <option value="İtfaiye Başçavuşu">İtfaiye Başçavuşu</option>
+                <option value="İtfaiye Çavuşu" selected>İtfaiye Çavuşu</option>
+                <option value="Onbaşı İtfaiyeci">Onbaşı İtfaiyeci</option>
+                <option value="İtfaiye Eri">İtfaiye Eri</option>
+                <option value="Stajyer İtfaiyeci">Stajyer İtfaiyeci</option>
+                <option value="AFAD Personeli">AFAD</option>
+                <option value="Orman Hizmetleri">Orman Hizmetleri</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label for="input-id">Personel ID (Harf ve Rakam)</label>
+            <input type="text" id="input-id" placeholder="ERLC-4210" required>
+        </div>
+        <div class="input-group">
+            <label for="input-password">Şifre (Rastgele Yazılabilir)</label>
+            <input type="password" id="input-password" placeholder="Rastgele Bir Şey Yazın" required>
+        </div>
+        
+        <button class="login-button" onclick="handleLogin()">OPERASYON MERKEZİNE GİRİŞ</button>
+        <p id="error-message">Hata: Lütfen tüm alanları doldurun.</p>
+    </div>
+
+    <div class="full-content-wrapper" id="main-content-wrapper">
+        <header class="header">
+            <h1 class="logo-text">🔥 İSTANBUL İTFAİYE 🔥</h1>
+            <p class="slogan">Can ve Mal Emniyeti İçin 7/24 Görevdeyiz!</p>
+        </header>
+
+        <div class="main-container">
+            
+            <div id="main-menu">
+                <h2>AKTİF GÖREV SAATİ</h2>
+                <div id="rp-clock">00:00:00</div>
+                <nav class="nav-buttons">
+                    <a href="#" class="nav-button" onclick="checkAuthorizationAndShowContent('admin-notifications-content'); return false;">YÖNETİCİ BİLDİRİM MERKEZİ 🔔 (Müdür/Başkan)</a> 
+                    <a href="#" class="nav-button" onclick="checkAuthorizationAndShowContent('status-panel-content'); return false;">AKTİF PERSONEL VE DURUM PANOSU 🔎</a>
+                    <a href="#" class="nav-button" onclick="showContent('duyuru-content'); return false;">PERSONEL DUYURULARI (YETKİLİ) 📢</a>
+                    <a href="#" class="nav-button" onclick="showContent('izin-talep-content'); return false;">İZİN/HAK TALEP FORMU 📅</a>
+                    <a href="#" class="nav-button" onclick="showContent('mesai-content'); return false;">GÜNCEL MESAİ TAKİP</a>
+                    <a href="#" class="nav-button" onclick="showContent('olay-tutanak-content'); return false;">OLAY TUTANAĞI DÜZENLE 📝</a>
+                    <a href="#" class="nav-button" onclick="checkAuthorizationAndShowContent('ceza-tutanak-content'); return false;">DİSİPLİN/CEZA TUTANAĞI ❌</a> 
+                    <a href="#" class="nav-button" style="background-color: var(--fail-red);" onclick="showContent('istifa-talep-content'); return false;">İSTİFA / AYRILMA TALEP FORMU ❌</a> 
+                </nav>
+            </div>
+
+            <div id="admin-notifications-content">
+                <h2>🔔 Yönetici Bildirim Merkezi</h2>
+                <div class="alert hidden" id="admin-notifications-error">
+                    Bu özel kanala erişim için **İtfaiye Daire Başkanı** veya **İtfaiye Şube Müdürü** rütbesine sahip olmanız gerekmektedir.
+                </div>
+                
+                <h3>Son Personel Aktiviteleri</h3>
+                <div id="notification-log-panel">
+                    </div>
+                
+                <button class="back-button" onclick="showContent('main-menu')">◀ Geri Dön</button>
+            </div>
+            
+            <div id="status-panel-content">
+                <h2>✅ Aktif Personel Durum Panosu</h2>
+                <div class="table-error-message hidden" id="status-panel-error">
+                    Bu panele erişim için **İtfaiye Daire Başkanı** veya **İtfaiye Şube Müdürü** rütbesine sahip olmanız gerekmektedir.
+                </div>
+                
+                <table class="personel-table">
+                    <thead>
+                        <tr>
+                            <th>Adı Soyadı</th>
+                            <th>Rütbe/ID</th>
+                            <th style="text-align: center;">Durum</th>
+                        </tr>
+                    </thead>
+                    <tbody id="personnel-status-list">
+                        </tbody>
+                </table>
+                
+                <button class="back-button" onclick="showContent('main-menu')">◀ Geri Dön</button>
+            </div>
+
+            <div id="duyuru-content">
+                <h2>📢 Personel Duyuruları ve Emirler</h2>
+                
+                <div class="table-error-message hidden" id="duyuru-error-message">
+                    Duyuru yayınlamak için **İtfaiye Daire Başkanı** veya **İtfaiye Şube Müdürü** rütbesine sahip olmanız gerekmektedir.
+                </div>
+                
+                <h3>Duyuru Kayıtları</h3>
+                <div id="duyuru-panel">
+                    </div>
+
+                <form id="duyuru-form">
+                    <h3>Yeni Duyuru Yayınla</h3>
+                    <textarea id="duyuru-text" placeholder="Duyuru metnini buraya yazın..." required></textarea>
+                    <button type="submit" class="nav-button" id="duyuru-gonder-btn">DUYURUYU YAYINLA</button>
+                </form>
+                
+                <button class="back-button" onclick="showContent('main-menu')">◀ Geri Dön</button>
+            </div>
+            
+            <div id="izin-talep-content">
+                <h2>📅 İzin ve Hak Talep Formu</h2>
+
+                <div class="alert" style="background-color: #3e3e00; border: 1px solid var(--accent-yellow);">
+                    **DİKKAT:** Bu form, resmi RP izin talepleriniz içindir. Onaylanması için İtfaiye Daire Başkanlığı tarafından incelenecektir.
+                </div>
+
+                <form id="izinTalepFormu">
+                    <div class="form-group">
+                        <label for="talep-eden">Talep Eden Personel:</label>
+                        <input type="text" id="talep-eden" name="talep-eden" required disabled>
+                        <small style="color:#aaa;">* Adınız/Rütbeniz giriş bilgilerinizden otomatik alınacaktır.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="talep-turu">Talep Türü:</label>
+                        <select id="talep-turu" name="talep-turu" required>
+                            <option value="">Seçiniz...</option>
+                            <option value="Yıllık İzin">Yıllık İzin</option>
+                            <option value="Haftalık İzin">Haftalık İzin</option>
+                            <option value="Mazeret İzni">Mazeret İzni (Ailevi, vb.)</option>
+                            <option value="Maaş Kesintisi İtirazı">Maaş Kesintisi İtirazı</option>
+                            <option value="Diğer Hak Talebi">Diğer Hak Talebi</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="izin-baslangic">İzin/Talep Başlangıç Tarihi:</label>
+                        <input type="date" id="izin-baslangic" name="izin-baslangic" required>
+                    </div>
+
+                    <div class="form-group" id="izin-bitis-group">
+                        <label for="izin-bitis">İzin Bitiş Tarihi:</label>
+                        <input type="date" id="izin-bitis" name="izin-bitis">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="talep-aciklama">Talep Detayı ve Gerekçesi:</label>
+                        <textarea id="talep-aciklama" name="talep-aciklama" required placeholder="İzin nedeninizi veya hak talebinizin gerekçesini detaylıca açıklayınız."></textarea>
+                    </div>
+
+                    <button type="submit" class="nav-button" style="background-color: var(--success-green);">TALEP FORMU GÖNDER</button>
+                </form>
+
+                <div id="izin-talep-output" class="hidden" style="margin-top: 20px; padding: 15px; background-color: #222; border: 1px solid var(--success-green); border-radius: 8px; text-align: left;">
+                    </div>
+                
+                <button class="back-button" onclick="showContent('main-menu')">◀ Geri Dön</button>
+            </div>
+
+            <div id="istifa-talep-content">
+                <h2>❌ İstifa ve RP'den Ayrılma Talep Formu</h2>
+
+                <div class="alert" style="background-color: var(--alert-bg); border: 1px solid var(--fail-red);">
+                    **RESMİ TALEP:** Bu form, RP sunucusundan kalıcı ayrılma niyetinizin Daire Başkanlığına iletilmesi içindir.
+                </div>
+
+                <form id="istifaTalepFormu">
+                    <div class="form-group">
+                        <label for="istifa-eden">Talep Eden Personel:</label>
+                        <input type="text" id="istifa-eden" name="istifa-eden" required disabled>
+                        <small style="color:#aaa;">* Adınız/Rütbeniz giriş bilgilerinizden otomatik alınacaktır.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ayrilma-turu">Ayrılma Nedeni:</label>
+                        <select id="ayrilma-turu" name="ayrilma-turu" required>
+                            <option value="">Seçiniz...</option>
+                            <option value="Kişisel Nedenler">Kişisel Nedenler / Zaman Eksikliği</option>
+                            <option value="RP Alan Değişikliği">RP Alan Değişikliği (Başka kuruma geçiş)</option>
+                            <option value="Disiplin Sonucu">Disiplin Sonucu Ayrılma (Yetkili Tarafından)</option>
+                            <option value="Diğer Nedenler">Diğer Nedenler</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="son-gorev-tarihi">Talep Edilen Son Görev Tarihi:</label>
+                        <input type="date" id="son-gorev-tarihi" name="son-gorev-tarihi" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="istifa-aciklama">Detaylı Gerekçe ve Açıklama:</label>
+                        <textarea id="istifa-aciklama" name="istifa-aciklama" required placeholder="Ayrılma kararınızın nedenini ve varsa iyileştirme önerilerinizi yazınız."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <input type="checkbox" id="istifa-onay" required style="width: auto; margin-right: 10px;">
+                        <span style="font-size: 0.9em; color: var(--fail-red); font-weight: bold;">Yukarıdaki bilgilerin doğru olduğunu ve ayrılma talebimi onayladığımı kabul ediyorum.</span>
+                    </div>
+
+                    <button type="submit" class="nav-button" id="istifaGonderBtn" style="background-color: var(--fail-red);">RESMİ İSTİFA TALEBİNİ GÖNDER</button>
+                </form>
+
+                <div id="istifa-talep-output" class="hidden" style="margin-top: 20px; padding: 15px; background-color: #222; border: 1px solid var(--fail-red); border-radius: 8px; text-align: left;">
+                    </div>
+                
+                <button class="back-button" onclick="showContent('main-menu')">◀ Geri Dön</button>
+            </div>
+            
+            <div id="mesai-content">
+                <h2>🚨 Mesai Takip Sistemi 🚨</h2>
+                
+                <div class="alert" style="background-color: #3e3e00; border: 1px solid var(--accent-yellow); color: var(--light-text); font-size: 0.9em;">
+                    **BİLGİ:** Sadece yöneticiler (Daire Başkanı/Şube Müdürü) açık mesaisi olmayan bir personelin mesaisini kapatabilir.
+                    <p id="mesai-owner-display" style="font-weight: bold; margin-top: 5px; color: var(--main-red);"></p>
+                </div>
+                
+                <div id="timer">00:00:00</div>
+
+                <div class="actions">
+                    <button id="start-btn">Başlat</button>
+                    <button id="stop-btn">Durdur</button>
+                </div>
+
+                <div id="log">
+                    <h3>Mesai Kayıtları</h3>
+                </div>
+                
+                <button class="back-button" onclick="showContent('main-menu')">◀ Geri Dön</button>
+            </div>
+            
+            <div id="olay-tutanak-content">
+                <h2>📝 Yeni Olay Tutanak Kaydı</h2>
+                <div class="form-group">
+                    <label for="olay-id">Olay ID / Çağrı Numarası</label>
+                    <input type="text" id="olay-id" placeholder="Örn: 2025-0125" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="olay-turu">Olay Türü</label>
+                    <select id="olay-turu" required>
+                        <option value="Yangın">Yangın 🚒</option>
+                        <option value="Kurtarma">Kurtarma (Su, Kaza, vs.) 🚑</option>
+                        <option value="Maddi Hasar">Maddi Hasar / Trafik Kazası 💥</option>
+                        <option value="Doğal Afet">Doğal Afet (Sel, Deprem) 🌊</option>
+                        <option value="Diğer">Diğer</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="olay-yeri">Olay Yeri (Adres)</label>
+                    <input type="text" id="olay-yeri" placeholder="Örn: Vespucci Plajı, Ev No: 145" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="katilimcilar">Katılımcı Personel ID'leri (Virgülle Ayırın)</label>
+                    <input type="text" id="katilimcilar" placeholder="Örn: ERLC-4210, ERLC-5580" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="olay-ozeti">Olayın Detaylı Özeti ve Alınan Tedbirler</label>
+                    <textarea id="olay-ozeti" placeholder="Olayın nasıl başladığı, kullanılan araçlar, sonuç ve tespit edilen hasarlar..." required></textarea>
+                </div>
+
+                <button class="nav-button" onclick="submitOlayTutanak()">TUTANAĞI OLUŞTUR ve GÖNDER</button>
+                
+                <div id="olay-tutanak-output">
+                    </div>
+                
+                <button class="back-button" onclick="showContent('main-menu')">◀ Geri Dön</button>
+            </div>
+            
+            <div id="ceza-tutanak-content">
+                <h2>🚨 Personel Ceza/Disiplin Tutanak Formu</h2>
+
+                <div class="table-error-message hidden" id="ceza-tutanak-error">
+                    Bu forma erişim ve işlem yetkisi sadece **İtfaiye Daire Başkanı** ve **İtfaiye Şube Müdürü** rütbelerine aittir.
+                </div>
+                
+                <form id="cezaTutanakFormu">
+                    
+                    <div class="alert">
+                        Bu form, sadece **İtfaiye Daire Başkanı** ve **İtfaiye Şube Müdürü** tarafından doldurulup gönderilebilir. **Yetkiyi aktive etmek için tarayıcı konsoluna `enableFireChiefMode()` yazın.**
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="ceza_tutanak_no">Ceza Tutanak No:</label>
+                        <input type="text" id="ceza_tutanak_no" name="ceza_tutanak_no" required placeholder="Örn: CZ-2025-001">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="ceza_tarih">Tarih:</label>
+                        <input type="date" id="ceza_tarih" name="ceza_tarih" required>
+                    </div>
+
+                    <hr style="border-color: #555;">
+
+                    <h3>👨‍💼 Ceza Alan Personel Bilgileri</h3>
+                    
+                    <div class="form-group">
+                        <label for="personel_ad_soyad">Adı Soyadı:</label>
+                        <input type="text" id="personel_ad_soyad" name="personel_ad_soyad" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="personel_rutbe_sicil">Rütbesi/Sicil No:</label>
+                        <input type="text" id="personel_rutbe_sicil" name="personel_rutbe_sicil" required>
+                    </div>
+
+                    <hr style="border-color: #555;">
+
+                    <h3>⚖️ Ceza Detayları</h3>
+
+                    <div class="form-group">
+                        <label for="suc_konusu">Suç/İhlal Konusu:</label>
+                        <input type="text" id="suc_konusu" name="suc_konusu" required placeholder="Örn: Görev İhmali, Disiplinsizlik, Yetki Aşımı">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ceza_tipi">Uygulanan Ceza Tipi:</label>
+                        <select id="ceza_tipi" name="ceza_tipi" required>
+                            <option value="">Seçiniz...</option>
+                            <option value="Uyarı">Uyarı</option>
+                            <option value="Kınama">Kınama</option>
+                            <option value="Ucretsiz İzin">Ücretsiz İzin Kesintisi</option>
+                            <option value="Kademe Durdurma">Maaş/Kademe Durdurma</option>
+                            <option value="Gruptan İhrac">Gruptan İhraç</option>
+                            <option value="Diğer">Diğer</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="olay_aciklama">Olayın Detaylı Açıklaması ve Kanıtlar:</label>
+                        <textarea id="ceza_olay_aciklama" name="olay_aciklama" required></textarea>
+                    </div>
+
+                    <div id="ceza-yetkili-alan">
+                        <label for="tutanak_imza">Tutanak Tutan Yetkili (Daire Bşk. / Şube Md.):</label>
+                        <input type="text" id="tutanak_imza" name="tutanak_imza" required disabled placeholder="Sadece Yetkili Modunda Doldurulabilir">
+
+                        <button type="submit" id="cezaTutanakGonderBtn" class="hidden">
+                            CEZA TUTANAĞINI SİSTEME İŞLE
+                        </button>
+                    </div>
+                </form>
+                
+                <div id="ceza-tutanak-output">
+                    </div>
+                
+                <button class="back-button" onclick="showContent('main-menu')">◀ Geri Dön</button>
+            </div>
+            
+
+
+        </div>
+
+        <footer class="footer">
+            <p>İstanbul RP İtfaiye Birimi &copy; 2025</p>
+        </footer>
+    </div>
+    
+    <div class="profile-toggle" id="profile-toggle-btn" onclick="toggleProfileCard(event)">
+        <span class="profile-toggle-icon">P</span> 
+    </div>
+
+    <div class="profile-card" id="profile-card">
+        <h3>PERSONEL PROFİLİ</h3>
+        <div class="profile-info">
+            <p><strong>Adı:</strong> <span id="person-name">Yükleniyor...</span></p>
+            <p><strong>Rütbe:</strong> <span id="person-rank">Yükleniyor...</span></p>
+            <p><strong>ID:</strong> <span id="person-id-display">Yükleniyor...</span></p>
+            <p><strong>Birim:</strong> <span id="person-unit">ERLC İtfaiye Merkez İstasyon</span></p>
+        </div>
+        <div class="profile-status">
+            Durum: <span id="status-display" onclick="toggleStatusMenu(event)">Görevde</span>
+        </div>
+        
+        <ul id="status-menu">
+            <li class="status-option" onclick="setStatus('Görevde')">✅ Görevde</li>
+            <li class="status-option" onclick="setStatus('Molada')">☕ Molada</li>
+            <li class="status-option" onclick="setStatus('İnaktif')">⚫ İnaktif</li>
+        </ul>
+    </div>
+
+    <script>
+        
+        let currentProfile = {
+            name: "",
+            rank: "",
+            id: "",
+            unit: "ERLC İtfaiye Merkez İstasyon",
+            status: "Görevde",
+            imageUrl: "https://via.placeholder.com/100/cc0000/ffffff?text=AD" 
+        };
+        
+        // Simülasyon Personel Listesi (Ana Listeniz)
+        let personnelList = [
+            { name: "MUSTAFA YILMAZ", rank: "İtfaiye Daire Başkanı", id: "D-101", status: "Görevde" },
+            { name: "SELIN KARA", rank: "İtfaiye Şube Müdürü", id: "M-205", status: "Molada" },
+            { name: "KADIR DEMIR", rank: "İtfaiye Grup Amiri", id: "A-310", status: "Görevde" },
+            { name: "BURAK ÖZTÜRK", rank: "İtfaiye Çavuşu", id: "C-421", status: "İnaktif" },
+            { name: "ZEYNEP AKIN", rank: "Onbaşı İtfaiyeci", id: "O-550", status: "Görevde" },
+            { name: "FURKAN KAYA", rank: "İtfaiye Eri", id: "E-701", status: "Görevde" },
+        ];
+
+        // Duyuru Listesi (Başlangıç Duyuruları)
+        let announcementList = [
+            { text: "Yeni mesai çizelgesi uygulamaya alınmıştır. Tüm personel dikkatli olmalıdır.", rank: "İtfaiye Daire Başkanı", time: "23.11.2025 09:00" },
+            { text: "Bölge 3'teki yangın tatbikatı başarıyla tamamlanmıştır. Ekipleri tebrik ederim.", rank: "İtfaiye Şube Müdürü", time: "23.11.2025 11:30" },
+        ];
+        
+        // YÖNETİCİ BİLDİRİM LİSTESİ (YENİ)
+        let adminNotifications = [
+            { 
+                type: 'mesai', 
+                icon: '🕒', 
+                message: 'MUSTAFA YILMAZ (D-101) mesaiyi manuel olarak kapattı.', 
+                time: '24.11.2025 18:30' 
+            },
+            { 
+                type: 'izin', 
+                icon: '📅', 
+                message: 'ZEYNEP AKIN (O-550) Yıllık İzin talebi gönderdi. (01.12.2025 - 05.12.2025)', 
+                time: '24.11.2025 17:00' 
+            },
+            { 
+                type: 'olay', 
+                icon: '🔥', 
+                message: 'KADIR DEMIR (A-310) yeni bir Yangın tutanağı oluşturdu. Olay ID: YN-2025-045.', 
+                time: '24.11.2025 16:45' 
+            },
+        ];
+
+
+        // Temel Elementler
+        const mainContentWrapper = document.getElementById('main-content-wrapper');
+        const loginContainer = document.getElementById('login-container');
+        const profileToggleButton = document.getElementById('profile-toggle-btn');
+        const mainMenu = document.getElementById('main-menu');
+        const mesaiContent = document.getElementById('mesai-content');
+        const olayTutanakContent = document.getElementById('olay-tutanak-content');
+        const cezaTutanakContent = document.getElementById('ceza-tutanak-content'); 
+        const izinTalepContent = document.getElementById('izin-talep-content'); 
+        const istifaTalepContent = document.getElementById('istifa-talep-content'); 
+        const statusPanelContent = document.getElementById('status-panel-content'); 
+        const statusPanelError = document.getElementById('status-panel-error');     
+        const personnelStatusList = document.getElementById('personnel-status-list'); 
+        const errorMessage = document.getElementById('error-message');
+        
+        // Duyuru Elementleri
+        const duyuruContent = document.getElementById('duyuru-content'); 
+        const duyuruPanel = document.getElementById('duyuru-panel');
+        const duyuruForm = document.getElementById('duyuru-form');
+        const duyuruError = document.getElementById('duyuru-error-message');
+        const duyuruGonderBtn = document.getElementById('duyuru-gonder-btn');
+        const duyuruTextarea = document.getElementById('duyuru-text');
+
+        // Mesai Takip Elementleri
+        const timerDisplay = document.getElementById('timer');
+        const startButton = document.getElementById('start-btn');
+        const stopButton = document.getElementById('stop-btn');
+        const log = document.getElementById('log');
+        const mesaiOwnerDisplay = document.getElementById('mesai-owner-display');
+
+        // Olay Tutanak Elementleri
+        const olayTutanakOutput = document.getElementById('olay-tutanak-output');
+        
+        // Ceza Tutanak Elementleri
+        const cezaTutanakError = document.getElementById('ceza-tutanak-error'); 
+        const cezaTutanakForm = document.getElementById('cezaTutanakFormu'); 
+        const cezaTutanakGonderBtn = document.getElementById('cezaTutanakGonderBtn'); 
+        const cezaTutanakImzaAlani = document.getElementById('tutanak_imza'); 
+        const cezaTutanakOutput = document.getElementById('ceza-tutanak-output'); 
+
+        // İzin Talep Elementleri
+        const izinTalepFormu = document.getElementById('izinTalepFormu'); 
+        const izinTalepOutput = document.getElementById('izin-talep-output'); 
+        
+        // İstifa Talep Elementleri 
+        const istifaTalepFormu = document.getElementById('istifaTalepFormu'); 
+        const istifaTalepOutput = document.getElementById('istifa-talep-output'); 
+        
+        // YÖNETİCİ BİLDİRİM ELEMENTLERİ (YENİ)
+        const adminNotificationsContent = document.getElementById('admin-notifications-content');
+        const adminNotificationsError = document.getElementById('admin-notifications-error');
+        const notificationLogPanel = document.getElementById('notification-log-panel');
+        
+
+        // Profil Elementleri
+        const cardElement = document.getElementById('profile-card');
+        const statusDisplayElement = document.getElementById('status-display');
+        const statusMenuElement = document.getElementById('status-menu');
+        
+        // Mesai Takip Değişkenleri
+        let startTime = 0; 
+        let elapsedTime = 0; 
+        let timerInterval; 
+        let isRunning = false;
+        let currentMesai = null; 
+
+        // Ceza Yetkilendirme Değişkeni
+        let isAuthorized = false; 
+
+        // Yetkili Rütbeler Listesi
+        const authorizedRanks = ["İtfaiye Daire Başkanı", "İtfaiye Şube Müdürü"];
+        
+        /* 1. YÖNETİCİ BİLDİRİM LİSTESİNİ GÜNCELLEYEN FONKSİYON (YENİ) */
+        function addAdminNotification(type, icon, message) {
+            const now = new Date();
+            const timeString = `${now.toLocaleDateString('tr-TR')} ${now.toLocaleTimeString('tr-TR').substring(0, 5)}`; 
+
+            const newNotification = {
+                type: type,
+                icon: icon,
+                message: message,
+                time: timeString
+            };
+
+            adminNotifications.push(newNotification);
+            
+            // Eğer bildirim paneli açıksa yeniden render et
+            if (adminNotificationsContent.style.display === 'block') {
+                renderAdminNotifications();
+            }
+        }
+        
+        /* YÖNETİCİ BİLDİRİM LİSTESİNİ RENDER EDEN FONKSİYON (YENİ) */
+        function renderAdminNotifications() {
+            notificationLogPanel.innerHTML = '';
+            
+            // Not: Bu kontrol, showContent() içinde zaten yapılıyor. Burada sadece liste renderingi odaklanılabilir.
+
+            const reversedList = [...adminNotifications].reverse(); 
+
+            if (reversedList.length === 0) {
+                notificationLogPanel.innerHTML = '<p style="text-align: center; color: #888;">Henüz yeni bildirim bulunmamaktadır.</p>';
+                return;
+            }
+
+            reversedList.forEach((notification) => {
+                const item = document.createElement('div');
+                item.className = `notification-item type-${notification.type}`;
+                
+                item.innerHTML = `
+                    <p><strong>${notification.icon} ${notification.type.toUpperCase()}</strong>: ${notification.message}</p>
+                    <small>${notification.time}</small>
+                `;
+                notificationLogPanel.appendChild(item);
+            });
+            
+            notificationLogPanel.scrollTop = 0; 
+        }
+        
+        /* TOAST BİLDİRİM SİSTEMİ FONKSİYONU */
+        function showNotification(message, type = 'success') {
+            const container = document.getElementById('notification-container');
+            const toast = document.createElement('div');
+            
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = `<p>${message}</p>`;
+            
+            container.prepend(toast); 
+            
+            setTimeout(() => {
+                toast.classList.add('visible');
+            }, 50);
+
+            setTimeout(() => {
+                toast.classList.remove('visible');
+                setTimeout(() => {
+                    toast.remove();
+                }, 500); 
+            }, 5000);
+        }
+        
+        /* 2. GİRİŞ KONTROLÜ VE VERİ AKTARIMI FONKSİYONU */
+        function handleLogin() {
+            const name = document.getElementById('input-name').value.trim();
+            const rank = document.getElementById('input-rank').value.trim();
+            const id = document.getElementById('input-id').value.trim(); 
+
+            errorMessage.style.display = 'none';
+
+            if (!name || !rank || !id) {
+                errorMessage.textContent = "Hata: Lütfen **İsim Soyisim**, **Rütbe** ve **Personel ID** alanlarını doldurun.";
+                errorMessage.style.display = 'block';
+                return;
+            }
+
+            currentProfile.name = name.toUpperCase();
+            currentProfile.rank = rank;
+            currentProfile.id = id.toUpperCase(); 
+            
+            updatePersonnelList(currentProfile.name, currentProfile.rank, currentProfile.id, currentProfile.status);
+
+            const parts = name.split(' ');
+            let initials = '';
+            if (parts.length > 0) initials += parts[0][0] || '';
+            if (parts.length > 1) initials += parts[1][0] || '';
+            currentProfile.imageUrl = `https://via.placeholder.com/100/cc0000/ffffff?text=${initials.toUpperCase()}`;
+
+            updateProfileDisplay();
+
+            loginContainer.style.display = 'none';
+            mainContentWrapper.style.display = 'flex';
+            
+            // PROFİL BUTONUNU GÖRÜNÜR YAP
+            profileToggleButton.style.display = 'flex'; 
+            
+            mainMenu.style.display = 'block';
+            document.querySelector('.main-container h2').textContent = "AKTİF GÖREV SAATİ";
+
+            checkDuyuruAuthorization();
+            
+            showNotification("Operasyon Merkezi'ne başarıyla giriş yaptınız!", 'success');
+        }
+        
+        /* Personel Listesini Güncelle/Ekle */
+        function updatePersonnelList(name, rank, id, status) {
+            const existingIndex = personnelList.findIndex(p => p.id === id);
+            
+            if (existingIndex !== -1) {
+                personnelList[existingIndex].status = status;
+                personnelList[existingIndex].name = name; 
+                personnelList[existingIndex].rank = rank;
+            } else {
+                personnelList.push({ name, rank, id, status });
+            }
+        }
+        
+        /* 3. ANA İÇERİK GEZİNME FONKSİYONU */
+        function showContent(contentId) {
+            // Tüm içerikleri gizle
+            mainMenu.style.display = 'none';
+            mesaiContent.style.display = 'none';
+            olayTutanakContent.style.display = 'none';
+            cezaTutanakContent.style.display = 'none'; 
+            izinTalepContent.style.display = 'none'; 
+            istifaTalepContent.style.display = 'none'; 
+            statusPanelContent.style.display = 'none'; 
+            duyuruContent.style.display = 'none';
+            adminNotificationsContent.style.display = 'none'; 
+
+            
+            // Ana konteynırın boyutunu içeriğe göre ayarla
+            const mainContainer = document.querySelector('.main-container');
+            if (contentId === 'status-panel-content' || contentId === 'admin-notifications-content') {
+                mainContainer.style.width = '800px'; 
+                mainContainer.style.maxWidth = '90%';
+            } else if (contentId === 'duyuru-content' || contentId === 'izin-talep-content' || contentId === 'istifa-talep-content') { 
+                mainContainer.style.width = '650px'; 
+                mainContainer.style.maxWidth = '90%';
+            } else if (contentId === 'main-menu') {
+                mainContainer.style.width = '500px'; 
+                mainContainer.style.maxWidth = '80%';
+            } else {
+                mainContainer.style.width = '600px';
+                mainContainer.style.maxWidth = '90%';
+            }
+            
+            // İstenen içeriği göster
+            document.getElementById(contentId).style.display = 'block';
+
+            // Yetki Kontrolleri ve İçerik Yönetimi
+            if (contentId === 'ceza-tutanak-content') {
+                const isAuth = authorizedRanks.includes(currentProfile.rank);
+                cezaTutanakForm.style.display = isAuth ? 'block' : 'none';
+                cezaTutanakError.classList.toggle('hidden', isAuth);
+                
+                if(isAuth) {
+                     document.querySelector('#ceza-tutanak-content .alert').classList.add('hidden');
+                } else {
+                     document.querySelector('#ceza-tutanak-content .alert').classList.remove('hidden');
+                }
+            } 
+            
+            // İzin Formu Yönetimi
+            if (contentId === 'izin-talep-content') {
+                document.getElementById('talep-eden').value = `${currentProfile.name} (${currentProfile.rank})`;
+                izinTalepOutput.classList.add('hidden');
+            }
+            
+            // İstifa Formu Yönetimi
+            if (contentId === 'istifa-talep-content') {
+                document.getElementById('istifa-eden').value = `${currentProfile.name} (${currentProfile.rank})`;
+                istifaTalepOutput.classList.add('hidden');
+            }
+
+            // Mesai İçerik Yönetimi
+            if (contentId === 'mesai-content') {
+                updateMesaiButtons(); 
+            }
+
+
+            if(contentId === 'main-menu') {
+                document.querySelector('.main-container h2').textContent = "AKTİF GÖREV SAATİ";
+            } else {
+                const h2Element = document.querySelector('.main-container h2');
+                const contentTitle = document.querySelector(`#${contentId} h2`);
+                h2Element.textContent = contentTitle ? contentTitle.textContent : ""; 
+                
+                if (contentId === 'status-panel-content') {
+                    renderPersonnelStatus(); 
+                } else if (contentId === 'duyuru-content') {
+                    renderDuyurular();
+                } else if (contentId === 'admin-notifications-content') { 
+                    renderAdminNotifications();
+                }
+            }
+        }
+        
+        /* 4. YETKİLENDİRME KONTROLÜ VE İÇERİK GÖSTERİMİ */
+        function checkAuthorizationAndShowContent(contentId) {
+            const requiredRanks = authorizedRanks; // Başkan ve Müdür rütbeleri
+
+            if (contentId === 'admin-notifications-content' || contentId === 'status-panel-content' || contentId === 'ceza-tutanak-content') {
+                const isAuthorizedUser = requiredRanks.includes(currentProfile.rank);
+
+                // Tüm içeriği göster (Yetkili olsun olmasın)
+                showContent(contentId);
+                
+                // Yetki alanlarını/hata mesajlarını yönet
+                const errorElement = document.getElementById(`${contentId}-error`);
+                
+                if (isAuthorizedUser) {
+                    errorElement.classList.add('hidden');
+                    // Ekstra içerikler için yetkili modu aç
+                    if(contentId === 'ceza-tutanak-content') cezaTutanakForm.style.display = 'block';
+                } else {
+                    errorElement.classList.remove('hidden');
+                    // Yetkisiz ise listeleri/formları temizle/gizle
+                    if(contentId === 'status-panel-content') personnelStatusList.innerHTML = '';
+                    if(contentId === 'ceza-tutanak-content') cezaTutanakForm.style.display = 'none';
+                    if(contentId === 'admin-notifications-content') notificationLogPanel.innerHTML = '';
+
+                    showNotification("Yetkiniz yetersiz. Sadece Yöneticiler bu içeriği görebilir.", 'error');
+                }
+            } else {
+                showContent(contentId);
+            }
+        }
+        
+        /* Personel Durum Panosunu Render Etme */
+        function renderPersonnelStatus() {
+            // Sadece yetkili kullanıcılar render etsin
+            if (!authorizedRanks.includes(currentProfile.rank)) {
+                 personnelStatusList.innerHTML = '';
+                 return;
+            }
+            
+            personnelStatusList.innerHTML = '';
+            personnelList.forEach(person => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${person.name}</td>
+                    <td>${person.rank} / ${person.id}</td>
+                    <td class="status-cell status-${person.status}">${person.status.toUpperCase()}</td>
+                `;
+                personnelStatusList.appendChild(row);
+            });
+        }
+
+        /* 5. DUYURU SİSTEMİ FONKSİYONLARI */
+        function checkDuyuruAuthorization() {
+            const isAuthorizedForDuyuru = authorizedRanks.includes(currentProfile.rank);
+            
+            if (isAuthorizedForDuyuru) {
+                duyuruForm.style.display = 'block';
+                duyuruError.classList.add('hidden');
+            } else {
+                duyuruForm.style.display = 'none';
+                duyuruError.classList.remove('hidden');
+                duyuruError.textContent = `Duyuru yayınlamak için ${authorizedRanks.join(' veya ')} rütbesine sahip olmanız gerekmektedir.`;
+            }
+        }
+        
+        function renderDuyurular() {
+            duyuruPanel.innerHTML = '';
+            
+            if (announcementList.length === 0) {
+                duyuruPanel.innerHTML = '<p style="text-align: center; color: #888;">Henüz yayınlanmış duyuru bulunmamaktadır.</p>';
+                return;
+            }
+
+            const reversedList = [...announcementList].reverse(); 
+
+            reversedList.forEach((duyuru) => {
+                const item = document.createElement('div');
+                item.className = 'duyuru-item';
+                
+                item.innerHTML = `
+                    <div class="duyuru-header">
+                        <span style="color: var(--main-red); font-weight: bold;">[YAYINLAYAN: ${duyuru.rank.toUpperCase()}]</span>
+                        <span>${duyuru.time}</span>
+                    </div>
+                    <p class="duyuru-text">${duyuru.text}</p>
+                `;
+                duyuruPanel.appendChild(item);
+            });
+            
+            duyuruPanel.scrollTop = 0; 
+        }
+
+        duyuruForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const newDuyuruText = duyuruTextarea.value.trim();
+            
+            if (!newDuyuruText) {
+                showNotification("Lütfen duyuru metnini boş bırakmayın.", 'error');
+                return;
+            }
+            
+            if (!authorizedRanks.includes(currentProfile.rank)) {
+                showNotification("Yetkiniz yok. Yetkili rütbe gereklidir.", 'error');
+                return;
+            }
+            
+            const now = new Date();
+            const timeString = `${now.toLocaleDateString('tr-TR')} ${now.toLocaleTimeString('tr-TR').substring(0, 5)}`; 
+
+            const newDuyuru = {
+                text: newDuyuruText,
+                rank: currentProfile.rank,
+                time: timeString
+            };
+
+            announcementList.push(newDuyuru);
+            renderDuyurular();
+            duyuruTextarea.value = '';
+            showNotification("Duyuru başarıyla yayınlandı!", 'success');
+        });
+
+
+        
+        /* 6. MESAİ TAKİP SİSTEMİ FONKSİYONLARI */
+        
+        function formatTime(ms) {
+            const totalSeconds = Math.floor(ms / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            const pad = (num) => num.toString().padStart(2, '0');
+            return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+        }
+        
+        // Mesai Butonlarının Durumunu Güncelle
+        function updateMesaiButtons() {
+            if (isRunning) {
+                startButton.disabled = true;
+                stopButton.classList.add('active');
+                
+                // Mesai açık ise kimin kapama yetkisi olduğunu kontrol et
+                const isOwner = currentMesai && currentMesai.id === currentProfile.id;
+                const isManager = authorizedRanks.includes(currentProfile.rank);
+                
+                if (isOwner) {
+                     mesaiOwnerDisplay.textContent = `Aktif mesaiyi siz açtınız. Kapatabilirsiniz.`;
+                     stopButton.disabled = false;
+                } else if (isManager) {
+                     mesaiOwnerDisplay.textContent = `🚨 ${currentMesai.name} mesai açmış. Yönetici olarak kapatabilirsiniz.`;
+                     stopButton.disabled = false;
+                } else {
+                     mesaiOwnerDisplay.textContent = `🚨 ${currentMesai.name} mesai açmış. Kapatma yetkiniz yoktur.`;
+                     stopButton.disabled = true;
+                     stopButton.classList.remove('active');
+                }
+            } else {
+                startButton.disabled = false;
+                stopButton.disabled = true;
+                stopButton.classList.remove('active');
+                mesaiOwnerDisplay.textContent = 'Şu anda aktif bir mesai bulunmamaktadır.';
+            }
+        }
+
+
+        startButton.onclick = function() {
+            if (isRunning) {
+                showNotification(`Mesai zaten açık: ${currentMesai.name}`, 'error');
+                return;
+            }
+            
+            isRunning = true;
+            currentMesai = { name: currentProfile.name, id: currentProfile.id }; 
+            
+            startTime = Date.now() - elapsedTime; 
+            timerInterval = setInterval(updateMesaiTimer, 1000);
+            
+            const logMessage = `🟢 Mesai Başladı (${currentProfile.name}): <b>${new Date().toLocaleTimeString('tr-TR')}</b>`;
+            addLog(logMessage);
+            
+            // YÖNETİCİ BİLDİRİMİ EKLE (Mesai Başlatma)
+            addAdminNotification('mesai', '🟢', `${currentProfile.name} (${currentProfile.id}) mesaiyi başlattı.`);
+
+            showNotification("Mesai Başlatıldı. İyi Görevler!", 'info');
+            
+            updateMesaiButtons(); 
+        };
+
+        stopButton.onclick = function() {
+            if (!isRunning) return;
+            
+            const isOwner = currentMesai && currentMesai.id === currentProfile.id;
+            const isManager = authorizedRanks.includes(currentProfile.rank);
+
+            if (!isOwner && !isManager) {
+                showNotification("Bu mesaiyi kapatmaya yetkiniz yok.", 'error');
+                return;
+            }
+            
+            const closedBy = isManager && !isOwner ? `${currentProfile.name} (Yönetici)` : currentMesai.name; 
+
+            isRunning = false;
+            clearInterval(timerInterval); 
+            const duration = formatTime(elapsedTime);
+            
+            const logMessage = `🔴 Mesai Kapatıldı (Kapatan: ${closedBy}): <b>${new Date().toLocaleTimeString('tr-TR')}</b> (Süre: <b>${duration}</b>)`;
+            addLog(logMessage);
+            
+            // YÖNETİCİ BİLDİRİMİ EKLE (Mesai Kapatma)
+            addAdminNotification('mesai', '🔴', `${currentMesai.name} mesaiyi kapattı (Kapatan: ${closedBy}). Süre: ${duration}`);
+
+            elapsedTime = 0;
+            timerDisplay.textContent = "00:00:00";
+            currentMesai = null; 
+            
+            showNotification(`Mesai Sona Erdi. Toplam süre: ${duration}`, 'info');
+            
+            updateMesaiButtons(); 
+        };
+
+        function addLog(message) { 
+            const entry = document.createElement('p');
+            entry.innerHTML = message;
+            log.prepend(entry); 
+        }
+
+        function updateMesaiTimer() {
+             if (isRunning) {
+                elapsedTime = Date.now() - startTime;
+                timerDisplay.textContent = formatTime(elapsedTime);
+            }
+        }
+        
+        /* 7. OLAY TUTANAK KAYIT SİSTEMİ FONKSİYONU */
+        function submitOlayTutanak() {
+            const olayId = document.getElementById('olay-id').value.trim();
+            const olayTuru = document.getElementById('olay-turu').value;
+            const olayYeri = document.getElementById('olay-yeri').value.trim();
+            const katilimcilar = document.getElementById('katilimcilar').value.trim();
+            const olayOzeti = document.getElementById('olay-ozeti').value.trim();
+
+            if (!olayId || !olayYeri || !katilimcilar || !olayOzeti) {
+                olayTutanakOutput.style.display = 'block';
+                olayTutanakOutput.innerHTML = "<h3>HATA!</h3><p>Lütfen tüm zorunlu tutanak alanlarını doldurun.</p>";
+                olayTutanakOutput.style.borderColor = 'var(--fail-red)'; 
+                showNotification("Tüm alanları doldurmanız gerekiyor.", 'error');
+                return;
+            }
+            
+            const now = new Date();
+            const tutanakTarih = now.toLocaleDateString('tr-TR');
+            const tutanakSaat = now.toLocaleTimeString('tr-TR');
+
+            const outputHTML = `
+                <h3>Oluşturulan Tutanak Özeti</h3>
+                <p><strong>Raporu Düzenleyen:</strong> ${currentProfile.name} (${currentProfile.rank})</p>
+                <p><strong>Tarih/Saat:</strong> ${tutanakTarih} / ${tutanakSaat}</p>
+                <p><strong>Çağrı Numarası:</strong> <strong>${olayId}</strong></p>
+                <hr style="border-top: 1px dashed #555;">
+                <p><strong>Olay Türü:</strong> ${olayTuru}</p>
+                <p><strong>Olay Yeri:</strong> ${olayYeri}</p>
+                <p><strong>Katılımcılar:</strong> ${katilimcilar}</p>
+                <hr style="border-top: 1px dashed #555;">
+                <p><strong>Özet:</strong> ${olayOzeti}</p>
+            `;
+
+            olayTutanakOutput.style.display = 'block';
+            olayTutanakOutput.style.borderColor = 'var(--success-green)'; 
+            olayTutanakOutput.innerHTML = outputHTML;
+            
+            // YÖNETİCİ BİLDİRİMİ EKLE (Olay Tutanağı)
+            addAdminNotification('olay', '📝', `${currentProfile.name} (${currentProfile.id}) yeni bir ${olayTuru} tutanağı oluşturdu. Olay ID: ${olayId}`);
+
+
+            document.getElementById('olay-id').value = '';
+            document.getElementById('olay-yeri').value = '';
+            document.getElementById('katilimcilar').value = '';
+            document.getElementById('olay-ozeti').value = '';
+            
+            showNotification("Olay Tutanağı başarıyla oluşturuldu!", 'success');
+        }
+        
+        /* 8. CEZA TUTANAK SİSTEMİ FONKSİYONLARI */
+
+        // RP için yetkiyi açma komutu (Console'a yazılacak)
+        window.enableFireChiefMode = function() {
+            isAuthorized = true;
+            cezaTutanakGonderBtn.classList.remove('hidden');
+            cezaTutanakImzaAlani.disabled = false;
+            cezaTutanakImzaAlani.placeholder = "Yetkili İsim/Sicil";
+
+            console.log("%c[YETKİ AÇIK] Ceza Tutanak Gönderme Yetkisi Aktif. Sadece İtfaiye Daire Başkanı ve Şube Müdürü kullanmalıdır.", "color: red; font-weight: bold;");
+            showNotification("Ceza Tutanağı Yetkisi Aktif Edildi.", 'info');
+        }
+        
+        // Form gönderimi
+        cezaTutanakForm.addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            
+            if (!isAuthorized) {
+                showNotification("Yetki hatası! Konsolu kontrol edin.", 'error');
+                return;
+            }
+            
+            const data = {
+                ceza_tutanak_no: document.getElementById('ceza_tutanak_no').value,
+                ceza_tarih: document.getElementById('ceza_tarih').value,
+                personel_ad_soyad: document.getElementById('personel_ad_soyad').value,
+                personel_rutbe_sicil: document.getElementById('personel_rutbe_sicil').value,
+                suc_konusu: document.getElementById('suc_konusu').value,
+                ceza_tipi: document.getElementById('ceza_tipi').value,
+                olay_aciklama: document.getElementById('ceza_olay_aciklama').value,
+                tutanak_imza: document.getElementById('tutanak_imza').value
+            };
+
+            const cezaColor = data.ceza_tipi === 'Gruptan İhrac' ? 'var(--fail-red)' : 'var(--accent-yellow)';
+
+            const outputHTML = `
+                <h3>CEZA TUTANAĞI ÖZETİ - ${data.ceza_tutanak_no}</h3>
+                <p><strong>Tarih:</strong> ${data.ceza_tarih}</p>
+                <hr style="border-top: 1px dashed #555;">
+                <p><strong>Ceza Alan:</strong> <strong>${data.personel_ad_soyad}</strong> (${data.personel_rutbe_sicil})</p>
+                <p><strong>İhlal:</strong> ${data.suc_konusu}</p>
+                <p><strong>Uygulanan Ceza:</strong> <strong style="color: ${cezaColor}">${data.ceza_tipi}</strong></p>
+                <hr style="border-top: 1px dashed #555;">
+                <p><strong>Açıklama:</strong> ${data.olay_aciklama}</p>
+                <p><strong>Tutanak Tutan:</strong> ${data.tutanak_imza}</p>
+            `;
+
+            cezaTutanakOutput.style.display = 'block';
+            cezaTutanakOutput.style.borderColor = 'var(--fail-red)';
+            cezaTutanakOutput.innerHTML = outputHTML;
+            
+            // YÖNETİCİ BİLDİRİMİ EKLE (Ceza Tutanağı)
+            addAdminNotification('ceza', '❌', `${currentProfile.name} (${currentProfile.id}) tarafından ${data.personel_ad_soyad}'a **${data.ceza_tipi}** cezası uygulandı. Tutanak No: ${data.ceza_tutanak_no}`);
+
+
+            showNotification("Ceza Tutanağı Başarıyla Kaydedildi!", 'success');
+            cezaTutanakForm.reset(); 
+
+            isAuthorized = false; 
+            cezaTutanakGonderBtn.classList.add('hidden');
+            cezaTutanakImzaAlani.disabled = true;
+            cezaTutanakImzaAlani.placeholder = "Sadece Yetkili Modunda Doldurulabilir";
+            console.log("[YETKİ KAPALI] Yetki kullanıldı, sıfırlandı.");
+        });
+        
+        /* 9. İZİN/HAK TALEP FORMU GÖNDERİMİ */
+        izinTalepFormu.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const talepTuru = document.getElementById('talep-turu').value;
+            const baslangic = document.getElementById('izin-baslangic').value;
+            const bitis = document.getElementById('izin-bitis').value;
+            const aciklama = document.getElementById('talep-aciklama').value.trim();
+
+            const isIzin = talepTuru.includes('İzin');
+            
+            if (isIzin && !bitis) {
+                 izinTalepOutput.innerHTML = "<h3>HATA!</h3><p>İzin taleplerinde **İzin Bitiş Tarihi** zorunludur.</p>";
+                 izinTalepOutput.classList.remove('hidden');
+                 izinTalepOutput.style.borderColor = 'var(--fail-red)'; 
+                 showNotification("İzin Bitiş Tarihi zorunludur.", 'error');
+                 return;
+            }
+
+            const outputHTML = `
+                <h3>İZİN/HAK TALEP ÖZETİ - GÖNDERİLDİ</h3>
+                <p><strong>Talep Eden:</strong> ${currentProfile.name} (${currentProfile.rank})</p>
+                <p><strong>Talep Türü:</strong> <strong>${talepTuru}</strong></p>
+                <p><strong>Başlangıç Tarihi:</strong> ${baslangic}</p>
+                ${isIzin ? `<p><strong>Bitiş Tarihi:</strong> ${bitis}</p>` : ''}
+                <hr style="border-top: 1px dashed #555;">
+                <p><strong>Gerekçe:</strong> ${aciklama}</p>
+                <p style="color:var(--accent-yellow); font-weight:bold;">Talebiniz başarıyla Daire Başkanlığı onayına sunulmuştur. Lütfen Discord üzerinden yetkili ile iletişime geçin.</p>
+            `;
+
+            izinTalepOutput.innerHTML = outputHTML;
+            izinTalepOutput.classList.remove('hidden');
+            izinTalepOutput.style.borderColor = 'var(--success-green)'; 
+            
+            // YÖNETİCİ BİLDİRİMİ EKLE (İzin Talebi)
+            addAdminNotification('izin', '📅', `${currentProfile.name} (${currentProfile.id}) tarafından **${talepTuru}** talebi gönderildi. Başlangıç: ${baslangic}`);
+
+            showNotification("İzin Talebi Onay İçin Gönderildi.", 'info');
+
+            izinTalepFormu.reset(); 
+            document.getElementById('talep-eden').value = `${currentProfile.name} (${currentProfile.rank})`;
+        });
+        
+        /* 10. İSTİFA / RP'DEN AYRILMA TALEP FORMU GÖNDERİMİ */
+        istifaTalepFormu.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const ayrilmaTuru = document.getElementById('ayrilma-turu').value;
+            const sonGorevTarihi = document.getElementById('son-gorev-tarihi').value;
+            const istifaAciklama = document.getElementById('istifa-aciklama').value.trim();
+            const onayKutusu = document.getElementById('istifa-onay').checked;
+            
+            if (!onayKutusu) {
+                 istifaTalepOutput.innerHTML = "<h3>HATA!</h3><p>İstifa talebinizi onaylamak için onay kutusunu işaretlemelisiniz.</p>";
+                 istifaTalepOutput.classList.remove('hidden');
+                 istifaTalepOutput.style.borderColor = 'var(--fail-red)'; 
+                 showNotification("Lütfen onay kutusunu işaretleyin.", 'error');
+                 return;
+            }
+
+            const outputHTML = `
+                <h3>RESMİ AYRILMA TALEBİ - GÖNDERİLDİ</h3>
+                <p><strong>Talep Eden:</strong> ${currentProfile.name} (${currentProfile.rank})</p>
+                <p><strong>Ayrılma Nedeni:</strong> <strong>${ayrilmaTuru}</strong></p>
+                <p><strong>Talep Edilen Son Görev Tarihi:</strong> ${sonGorevTarihi}</p>
+                <hr style="border-top: 1px dashed #555;">
+                <p><strong>Gerekçe:</strong> ${istifaAciklama}</p>
+                <p style="color:var(--fail-red); font-weight:bold;">Talebiniz Daire Başkanlığına iletilmiştir. Lütfen Discord üzerinden resmi prosedürü tamamlayınız.</p>
+            `;
+
+            istifaTalepOutput.innerHTML = outputHTML;
+            istifaTalepOutput.classList.remove('hidden');
+            istifaTalepOutput.style.borderColor = 'var(--fail-red)'; 
+            
+            // YÖNETİCİ BİLDİRİMİ EKLE (İstifa Talebi)
+            addAdminNotification('istifa', '👋', `${currentProfile.name} (${currentProfile.id}) tarafından ${ayrilmaTuru} nedeniyle ayrılma talebi gönderildi. Son Görev: ${sonGorevTarihi}`);
+
+            showNotification("Resmi Ayrılma Talebi İletildi.", 'info');
+
+            istifaTalepFormu.reset(); 
+            document.getElementById('istifa-eden').value = `${currentProfile.name} (${currentProfile.rank})`;
+            document.getElementById('istifa-onay').checked = false;
+            
+            setStatus('İnaktif'); 
+        });
+
+
+        /* 11. RP SAATİ VE PROFİL KARTI FONKSİYONLARI */
+
+        function updateClock() { 
+            const now = new Date();
+            let hours = now.getHours();
+            let minutes = now.getMinutes();
+            let seconds = now.getSeconds();
+            hours = hours < 10 ? '0' + hours : hours;
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+            seconds = seconds < 10 ? '0' + seconds : seconds;
+            document.getElementById('rp-clock').textContent = hours + ':' + minutes + ':' + seconds;
+        }
+        setInterval(updateClock, 1000);
+        
+        /* PROFİL KARTINI VERİLERLE DOLDURAN FONKSİYON */
+        function updateProfileDisplay() { 
+            document.getElementById('person-name').textContent = currentProfile.name;
+            document.getElementById('person-rank').textContent = currentProfile.rank;
+            document.getElementById('person-id-display').textContent = currentProfile.id; 
+            
+            // Mevcut durumu gösteren spani güncelle
+            statusDisplayElement.textContent = currentProfile.status;
+            
+            // Listeyi de güncelle
+            updatePersonnelList(currentProfile.name, currentProfile.rank, currentProfile.id, currentProfile.status);
+            
+            // Profil kartı açıkken durum değişirse bildirim gösterme
+            if(cardElement.classList.contains('visible') && window.loginCompleted) {
+               showNotification(`Durumunuz "${currentProfile.status}" olarak güncellendi.`, 'info');
+            }
+        }
+        
+        /* PROFİL KARTINI AÇIP KAPATAN FONKSİYON */
+        function toggleProfileCard(event) { 
+             if(event) event.stopPropagation(); 
+             
+             cardElement.classList.toggle('visible');
+             
+             // Kart kapandığında durum menüsünü de kapat
+             if (!cardElement.classList.contains('visible')) {
+                statusMenuElement.classList.remove('visible'); // Menüyü kapat
+             } else {
+                updateProfileDisplay(); 
+             }
+        }
+
+        /* DURUM SEÇENEKLERİ MENÜSÜNÜ AÇIP KAPATAN FONKSİYON */
+        function toggleStatusMenu(event) { 
+            event.stopPropagation(); 
+            // Profil kartı görünürken menüyü aç/kapat
+            if (cardElement.classList.contains('visible')) {
+                statusMenuElement.classList.toggle('visible');
+            }
+        }
+
+        /* YENİ DURUMU AYARLAYAN FONKSİYON */
+        function setStatus(newStatus) { 
+            if (currentProfile.status === newStatus) {
+                statusMenuElement.classList.remove('visible');
+                return;
+            }
+            
+            currentProfile.status = newStatus;
+            updateProfileDisplay();
+            statusMenuElement.classList.remove('visible'); 
+        }
+        
+        // Sayfa Yüklendiğinde İlk Ayarlar
+        document.addEventListener('DOMContentLoaded', () => {
+            mainContentWrapper.style.display = 'none';
+            updateClock();
+            window.loginCompleted = false;
+            
+            // Kart dışına tıklayınca kartı kapatma (tüm sayfa için)
+            document.addEventListener('click', (event) => { 
+                const isCardVisible = cardElement.classList.contains('visible');
+                const isToggleClicked = event.target.closest('.profile-toggle');
+
+                if (isCardVisible && !cardElement.contains(event.target) && !isToggleClicked) {
+                    toggleProfileCard(); // Kartı güvenli bir şekilde kapat
+                }
+                
+                // Durum menüsünü de dışarı tıklanınca kapat
+                if (statusMenuElement.classList.contains('visible') && !event.target.closest('#status-menu') && !event.target.closest('#status-display')) {
+                    statusMenuElement.classList.remove('visible');
+                }
+            });
+            
+            mainMenu.style.display = 'none'; 
+            
+            if (!isAuthorized) {
+                cezaTutanakGonderBtn.classList.add('hidden');
+                cezaTutanakImzaAlani.disabled = true;
+                console.log("[YETKİ KAPALI] Ceza tutanak gönderme butonu gizli. Yetkilendirme için 'enableFireChiefMode()' komutunu çalıştırın.");
+            }
+            
+            // Giriş sonrası ilk güncellemeyi yap (simülasyon için)
+            updateProfileDisplay();
+            updateMesaiButtons(); // Başlangıçta mesai butonlarını ayarla
+            renderAdminNotifications(); // Yönetici bildirimlerini yükle
+        });
+        
+        // Giriş yapıldıktan sonra bildirimlerin çalışması için eklenmiştir
+        const originalHandleLogin = window.handleLogin;
+        window.handleLogin = function() {
+            originalHandleLogin();
+            window.loginCompleted = true;
+        }
+
+    </script>
+</body>
+</html>
